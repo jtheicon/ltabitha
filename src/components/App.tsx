@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type React from "react";
 
 type Screen =
@@ -195,13 +195,34 @@ function Header({
   onNavigate: (screen: Screen) => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   const navigate = (next: Screen) => {
     setMenuOpen(false);
     onNavigate(next);
   };
 
   return (
-    <header className={`site-header ${screen !== "home" ? "header-solid" : ""}`}>
+    <header
+      ref={headerRef}
+      className={`site-header ${screen !== "home" ? "header-solid" : ""}`}
+    >
       <Brand onClick={() => navigate("home")} />
       <button
         className="menu-toggle"
@@ -2054,37 +2075,74 @@ function StudioPage({
   );
 }
 
+// Replace these with the atelier's real profile URLs before launch.
+const SOCIAL_LINKS = [
+  {
+    label: "Instagram",
+    href: "https://instagram.com",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+      </svg>
+    ),
+  },
+  {
+    label: "Facebook",
+    href: "https://facebook.com",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8.5a.5.5 0 0 1 .5-.5Z" />
+      </svg>
+    ),
+  },
+  {
+    label: "TikTok",
+    href: "https://tiktok.com",
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5" />
+        <path d="M14 3c.4 2.6 2.2 4.4 5 4.6" />
+      </svg>
+    ),
+  },
+];
+
 function Footer({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
+  const links: [string, Screen][] = [
+    ["Collection", "collection"],
+    ["How to Rent", "how"],
+    ["Fittings", "fitting"],
+    ["Reviews", "reviews"],
+    ["My Rentals", "rentals"],
+  ];
+
   return (
-    <footer>
-      <div className="footer-top">
-        <div className="footer-brand">
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <div className="site-footer__brand">
           <Brand onClick={() => onNavigate("home")} />
-          <p>Dress rentals for your most beautiful moments.</p>
+          <p>Dress rentals in Manila · By appointment</p>
         </div>
-        <div className="footer-columns">
-          <div>
-            <strong>Explore</strong>
-            <button onClick={() => onNavigate("collection")}>Collection</button>
-            <button onClick={() => onNavigate("how")}>How to Rent</button>
-            <button onClick={() => onNavigate("reviews")}>Real Clients</button>
-          </div>
-          <div>
-            <strong>Plan</strong>
-            <button onClick={() => onNavigate("calendar")}>Calendar</button>
-            <button onClick={() => onNavigate("fitting")}>Fittings</button>
-            <button onClick={() => onNavigate("quiz")}>Dress Quiz</button>
-            <button onClick={() => onNavigate("rentals")}>My Rentals</button>
-          </div>
-          <div>
-            <strong>Follow</strong>
-            <button onClick={() => window.open("https://facebook.com", "_blank")}>Facebook</button>
-            <button onClick={() => window.open("https://instagram.com", "_blank")}>Instagram</button>
-            <button onClick={() => window.open("https://tiktok.com", "_blank")}>TikTok</button>
-          </div>
+        <nav className="site-footer__links" aria-label="Footer">
+          {links.map(([label, target]) => (
+            <button key={label} onClick={() => onNavigate(target)}>
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="site-footer__social">
+          {SOCIAL_LINKS.map(({ label, href, icon }) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+              {icon}
+            </a>
+          ))}
         </div>
+        <small className="site-footer__copy">
+          © {new Date().getFullYear()} Love, Tabitha Atelier
+        </small>
       </div>
-      <small>© 2026 Love, Tabitha Atelier · Manila, PH</small>
     </footer>
   );
 }
