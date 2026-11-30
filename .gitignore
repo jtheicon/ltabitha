@@ -1,1 +1,7 @@
 node_modules
+
+# environment & local data
+.env
+.env.*
+!.env.example
+.data/

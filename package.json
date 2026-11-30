@@ -4,22 +4,42 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/dev.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "start": "NODE_ENV=production node ./dist/server/entry.mjs",
+    "astro": "astro",
+    "typecheck": "tsc --noEmit",
+    "db:reset": "node scripts/db-reset.mjs",
+    "db:studio": "drizzle-kit studio",
+    "db:local": "node scripts/local-db.mjs",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/server/db/migrate.ts",
+    "db:seed": "tsx src/server/db/seed.ts"
   },
   "dependencies": {
+    "@astrojs/node": "^11.1.14",
     "@astrojs/react": "^7.1.9",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
+    "drizzle-orm": "^0.45.4",
+    "pino": "^10.4.0",
+    "postgres": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "embedded-postgres": "^18.7.0-beta.19",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }
